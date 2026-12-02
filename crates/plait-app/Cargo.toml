@@ -1,0 +1,21 @@
+[package]
+name = "plait-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "plait"
+path = "src/bin/plait.rs"
+
+[[bin]]
+name = "plait-mcp"
+path = "src/bin/plait_mcp.rs"
+
+[[bin]]
+name = "plait-server"
+path = "src/bin/plait_server.rs"
+
+[dependencies]
+plait-domain-svg = { path = "../plait-domain-svg" }
+plait-runtime = { path = "../plait-runtime" }

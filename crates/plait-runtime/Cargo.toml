@@ -1,0 +1,10 @@
+[package]
+name = "plait-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+plait-kernel = { path = "../plait-kernel" }
+plait-lang = { path = "../plait-lang" }
+serde_json = "1.0"

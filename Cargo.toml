@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/plait-kernel",
+    "crates/plait-lang",
+    "crates/plait-runtime",
+    "crates/plait-domain-svg",
+    "crates/plait-app",
+    "crates/plait-wasm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
