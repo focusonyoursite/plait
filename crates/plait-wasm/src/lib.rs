@@ -53,13 +53,13 @@ unsafe fn read_utf8(ptr: *const u8, len: usize) -> Result<String, String> {
     if len == 0 {
         return Ok(String::new());
     }
-    let slice = std::slice::from_raw_parts(ptr, len);
+    let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
     std::str::from_utf8(slice)
         .map(|s| s.to_string())
         .map_err(|e| format!("invalid utf-8: {e}"))
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_alloc(len: usize) -> *mut u8 {
     let mut buf = Vec::<u8>::with_capacity(len.max(1));
     let ptr = buf.as_mut_ptr();
@@ -67,7 +67,7 @@ pub extern "C" fn plait_alloc(len: usize) -> *mut u8 {
     ptr
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_dealloc(ptr: *mut u8, len: usize) {
     if !ptr.is_null() {
         unsafe {
@@ -76,22 +76,22 @@ pub extern "C" fn plait_dealloc(ptr: *mut u8, len: usize) {
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_result_ptr() -> *const u8 {
     STATE.with(|st| st.borrow().result_buf.as_ptr())
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_result_len() -> u32 {
     STATE.with(|st| st.borrow().result_buf.len() as u32)
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_result_is_err() -> u32 {
     STATE.with(|st| st.borrow().result_is_err)
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_result_clear() {
     STATE.with(|st| {
         let mut s = st.borrow_mut();
@@ -101,7 +101,7 @@ pub extern "C" fn plait_result_clear() {
     });
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_spec(gbnf: u32) -> u32 {
     let text = if gbnf != 0 {
         KERNEL.spec_gbnf()
@@ -111,7 +111,7 @@ pub extern "C" fn plait_spec(gbnf: u32) -> u32 {
     STATE.with(|st| st.borrow_mut().set_ok_str(text))
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_spec_topic(topic_ptr: *const u8, topic_len: usize) -> u32 {
     let topic = match unsafe { read_utf8(topic_ptr, topic_len) } {
         Ok(s) => s,
@@ -126,7 +126,7 @@ pub extern "C" fn plait_spec_topic(topic_ptr: *const u8, topic_len: usize) -> u3
     })
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_session_new() -> u32 {
     STATE.with(|st| {
         let mut s = st.borrow_mut();
@@ -137,14 +137,14 @@ pub extern "C" fn plait_session_new() -> u32 {
     })
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_session_free(id: u32) {
     STATE.with(|st| {
         st.borrow_mut().sessions.remove(&id);
     });
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_session_eval(
     id: u32,
     code_ptr: *const u8,
@@ -172,7 +172,7 @@ pub extern "C" fn plait_session_eval(
     })
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_session_inspect(id: u32) -> u32 {
     STATE.with(|st| {
         let mut s = st.borrow_mut();
@@ -186,7 +186,7 @@ pub extern "C" fn plait_session_inspect(id: u32) -> u32 {
     })
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_session_tx(
     id: u32,
     action_ptr: *const u8,
@@ -234,7 +234,7 @@ pub extern "C" fn plait_session_tx(
     })
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn plait_session_export(
     id: u32,
     ext_ptr: *const u8,
